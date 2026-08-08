@@ -5,27 +5,83 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EXAM MARKS FORM (EMF)</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <?!= HtmlService.createHtmlOutputFromFile('styles').getContent(); ?>
     <style>
-        /* Minimal styles to ensure basic layout if Tailwind/styles.css fails */
-        body { font-family: sans-serif; margin: 0; background-color: #f9fafb; }
-        .container { max-width: 800px; margin: 20px auto; padding: 20px; background-color: white; box-shadow: 0 0 10px rgba(0,0,0,0.1); border-radius: 8px; }
-        .form-select, .form-input { border: 1px solid #ccc; padding: 8px; border-radius: 4px; width: 100%; box-sizing: border-box; margin-top: 5px; }
-        .btn { padding: 10px 15px; border-radius: 4px; cursor: pointer; border: none; font-size: 1em; }
-        .btn-red { background-color: #EF4444; color: white; }
-        .btn-red:hover { background-color: #DC2626; }
-        .btn-outline-red { border: 1px solid #EF4444; color: #EF4444; background-color: white; }
-        .btn-outline-red:hover { background-color: #FEF2F2; }
-        /* Basic modal styling */
-        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.4); }
-        .modal-content { background-color: #fefefe; margin: 15% auto; padding: 20px; border: 1px solid #888; width: 80%; max-width: 400px; text-align: center; border-radius: 8px; }
-        .modal-content .icon { font-size: 3em; color: green; }
+        body.font-sans {
+            font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        .container-border {
+            border: 2px solid #EF4444 !important;
+        }
+        .form-select, .form-input, .form-passcode {
+            border-color: #F87171 !important;
+            border-width: 1px;
+            border-style: solid;
+        }
+        .form-select:focus, .form-input:focus, .form-passcode:focus {
+            border-color: #DC2626 !important;
+            box-shadow: 0 0 0 3px rgba(252, 165, 165, 0.5) !important;
+        }
+        .btn-red {
+            background-color: #EF4444 !important;
+            color: white !important;
+        }
+        .btn-red:hover {
+            background-color: #DC2626 !important;
+        }
+        .btn-outline-red {
+            border: 1px solid #EF4444 !important;
+            color: #EF4444 !important;
+            background-color: white !important;
+        }
+        .btn-outline-red:hover {
+            background-color: #FEF2F2 !important;
+            color: #DC2626 !important;
+        }
+        .table-header-cell {
+            background-color: #FEE2E2 !important;
+            color: #991B1B !important;
+            border-color: #FCA5A5 !important;
+            padding: 0.75rem 1rem !important;
+            text-align: left !important;
+            font-size: 0.75rem !important;
+            font-weight: 600 !important;
+            text-transform: uppercase !important;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 50;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 0.5rem;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        .modal-content .icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
     </style>
 </head>
 <body class="bg-red-50 font-sans">
     <div class="container mx-auto p-4 sm:p-6 md:p-8 max-w-4xl">
-        <div id="loadingIndicator" style="display: none; text-align: center; padding: 20px; font-size: 1.2em; color: #EF4444;">
-            Loading data...
+        <div id="loadingIndicator" style="display: none;" class="text-center p-4 text-red-600 font-bold text-lg">
+            Loading data, please wait...
         </div>
         <div id="mainContent" class="bg-white p-6 sm:p-8 rounded-lg shadow-xl container-border">
             <h1 class="text-2xl sm:text-3xl font-bold text-center text-red-700 mb-6 sm:mb-8">EXAM MARKS FORM (EMF)</h1>
@@ -33,27 +89,27 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
                 <div>
                     <label for="year" class="block text-sm font-medium text-red-700">Year</label>
-                    <select id="year" name="year" class="form-select mt-1 block w-full py-2 px-3 border rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500 sm:text-sm">
+                    <select id="year" name="year" class="form-select mt-1 block w-full py-2 px-3 border rounded-md shadow-sm focus:outline-none sm:text-sm">
                         <option value="">Select Year</option>
-                        </select>
+                    </select>
                 </div>
                 <div>
                     <label for="examType" class="block text-sm font-medium text-red-700">Exam Type</label>
-                    <select id="examType" name="examType" class="form-select mt-1 block w-full py-2 px-3 border rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500 sm:text-sm">
+                    <select id="examType" name="examType" class="form-select mt-1 block w-full py-2 px-3 border rounded-md shadow-sm focus:outline-none sm:text-sm">
                         <option value="">Select Exam Type</option>
-                        </select>
+                    </select>
                 </div>
                 <div>
                     <label for="grade" class="block text-sm font-medium text-red-700">Grade</label>
-                    <select id="grade" name="grade" class="form-select mt-1 block w-full py-2 px-3 border rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500 sm:text-sm">
+                    <select id="grade" name="grade" class="form-select mt-1 block w-full py-2 px-3 border rounded-md shadow-sm focus:outline-none sm:text-sm">
                         <option value="">Select Grade</option>
-                        </select>
+                    </select>
                 </div>
                 <div>
                     <label for="subject" class="block text-sm font-medium text-red-700">Subject</label>
-                    <select id="subject" name="subject" class="form-select mt-1 block w-full py-2 px-3 border rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500 sm:text-sm">
+                    <select id="subject" name="subject" class="form-select mt-1 block w-full py-2 px-3 border rounded-md shadow-sm focus:outline-none sm:text-sm">
                         <option value="">Select Subject</option>
-                        </select>
+                    </select>
                 </div>
             </div>
 
@@ -61,10 +117,10 @@
                 <table class="min-w-full divide-y divide-red-300 border border-red-300 rounded-md">
                     <thead class="bg-red-50">
                         <tr>
-                            <th scope="col" class="table-header-cell py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider">No</th>
-                            <th scope="col" class="table-header-cell py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider">Name</th>
-                            <th scope="col" class="table-header-cell py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider">Gender</th>
-                            <th scope="col" class="table-header-cell py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider">Results</th>
+                            <th scope="col" class="table-header-cell">No</th>
+                            <th scope="col" class="table-header-cell">Name</th>
+                            <th scope="col" class="table-header-cell">Gender</th>
+                            <th scope="col" class="table-header-cell">Results</th>
                         </tr>
                     </thead>
                     <tbody id="studentTableBody" class="bg-white divide-y divide-red-200">
@@ -77,40 +133,253 @@
 
             <div class="flex flex-col sm:flex-row justify-between items-center space-y-3 sm:space-y-0 sm:space-x-4">
                 <div class="w-full sm:w-auto">
-                    <label for="passcode" class="block text-sm font-medium text-red-700 sr-only">Passcode</label>
-                    <input type="password" id="passcode" name="passcode" class="form-passcode mt-1 block w-full py-2 px-3 border rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500 sm:text-sm" placeholder="Passcode (e.g., ABC12)">
+                    <input type="password" id="passcode" name="passcode" class="form-passcode mt-1 block w-full py-2 px-3 border rounded-md shadow-sm focus:outline-none sm:text-sm" placeholder="Passcode (e.g., ABC12)">
                 </div>
 
                 <div class="flex w-full sm:w-auto space-x-3">
-                    <button id="clearButton" type="button" class="btn-outline-red w-full sm:w-auto justify-center py-2 px-6 border border-transparent rounded-md shadow-sm text-sm font-medium hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">
-                        Clear
-                    </button>
-                    <button id="saveButton" type="button" class="btn-red w-full sm:w-auto justify-center py-2 px-6 border border-transparent rounded-md shadow-sm text-sm font-medium text-white hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">
-                        Save
-                    </button>
+                    <button id="clearButton" type="button" class="btn-outline-red w-full sm:w-auto py-2 px-6 rounded-md font-medium">Clear</button>
+                    <button id="saveButton" type="button" class="btn-red w-full sm:w-auto py-2 px-6 rounded-md font-medium">Save</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <div id="successModal" class="modal"> <div class="modal-content">
-             <div class="icon">&#10004;</div> <h3 style="margin-bottom: 15px; font-size: 1.2em; color: #333;">Congratulations!</h3>
-            <p style="margin-bottom: 15px; font-size: 0.9em; color: #555;">Data is successfully saved.</p>
-            <button id="closeModalButton" type="button" class="btn btn-red" style="background-color: #4CAF50;"> OK
-            </button>
-        </div>
-    </div>
-    
-    <div id="errorModal" class="modal">
+    <!-- Success Modal -->
+    <div id="successModal" class="modal">
         <div class="modal-content">
-            <div class="icon" style="color: #EF4444;">&#10008;</div> <h3 style="margin-bottom: 15px; font-size: 1.2em; color: #333;">Error!</h3>
-            <p id="errorMessage" style="margin-bottom: 15px; font-size: 0.9em; color: #555;">An error occurred.</p>
-            <button id="closeErrorModalButton" type="button" class="btn btn-red">
-                OK
-            </button>
+            <div class="icon text-green-500">&#10004;</div>
+            <h3 class="text-lg font-bold mb-2">Congratulations!</h3>
+            <p id="successMessage" class="text-sm text-gray-600 mb-4">Data saved successfully.</p>
+            <button id="closeModalButton" type="button" class="btn-red px-6 py-2 rounded-md bg-green-600 hover:bg-green-700">OK</button>
         </div>
     </div>
 
-    <?!= HtmlService.createHtmlOutputFromFile('scripts').getContent(); ?>
+    <!-- Error Modal -->
+    <div id="errorModal" class="modal">
+        <div class="modal-content">
+            <div class="icon text-red-500">&#10008;</div>
+            <h3 class="text-lg font-bold mb-2">Error!</h3>
+            <p id="errorMessage" class="text-sm text-gray-600 mb-4">An error occurred.</p>
+            <button id="closeErrorModalButton" type="button" class="btn-red px-6 py-2 rounded-md">OK</button>
+        </div>
+    </div>
+
+    <script>
+        // ⚠️ මෙන්න මෙතනට ඔයාගේ Google Apps Script Web App Deployment URL (/exec) එක Paste කරන්න!
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzJkqc6Lf-yETvTu-QZNozeNU4SOB_K2Zm2F3ZV_yBh9dqmUUu9mXJaY9OacKMUwonZ/exec";
+
+        let currentStudents = [];
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadInitialDropdowns();
+
+            document.getElementById('year').addEventListener('change', onYearChange);
+            document.getElementById('grade').addEventListener('change', loadStudents);
+            document.getElementById('clearButton').addEventListener('click', clearForm);
+            document.getElementById('saveButton').addEventListener('click', saveData);
+
+            document.getElementById('closeModalButton').addEventListener('click', () => {
+                document.getElementById('successModal').classList.remove('active');
+            });
+            document.getElementById('closeErrorModalButton').addEventListener('click', () => {
+                document.getElementById('errorModal').classList.remove('active');
+            });
+        });
+
+        function showLoading(show) {
+            document.getElementById('loadingIndicator').style.display = show ? 'block' : 'none';
+        }
+
+        function showError(msg) {
+            document.getElementById('errorMessage').innerText = msg;
+            document.getElementById('errorModal').classList.add('active');
+        }
+
+        function showSuccess(msg) {
+            document.getElementById('successMessage').innerText = msg;
+            document.getElementById('successModal').classList.add('active');
+        }
+
+        function loadInitialDropdowns() {
+            showLoading(true);
+            fetch(`${SCRIPT_URL}?action=getInitialDropdownData`)
+                .then(res => res.json())
+                .then(data => {
+                    showLoading(false);
+                    if (data.error) {
+                        showError(data.error);
+                        return;
+                    }
+                    populateSelect('year', data.years, 'Select Year');
+                    populateSelect('examType', data.examTypes, 'Select Exam Type');
+                    populateSelect('subject', data.subjects, 'Select Subject');
+                })
+                .catch(err => {
+                    showLoading(false);
+                    showError("Failed to fetch initial data: " + err);
+                });
+        }
+
+        function onYearChange() {
+            const year = document.getElementById('year').value;
+            const gradeSelect = document.getElementById('grade');
+            gradeSelect.innerHTML = '<option value="">Select Grade</option>';
+            clearStudentTable();
+
+            if (!year) return;
+
+            showLoading(true);
+            fetch(`${SCRIPT_URL}?action=getGrades&year=${encodeURIComponent(year)}`)
+                .then(res => res.json())
+                .then(grades => {
+                    showLoading(false);
+                    populateSelect('grade', grades, 'Select Grade');
+                })
+                .catch(err => {
+                    showLoading(false);
+                    showError("Failed to load grades: " + err);
+                });
+        }
+
+        function loadStudents() {
+            const year = document.getElementById('year').value;
+            const grade = document.getElementById('grade').value;
+
+            if (!year || !grade) {
+                clearStudentTable();
+                return;
+            }
+
+            showLoading(true);
+            fetch(`${SCRIPT_URL}?action=getStudents&year=${encodeURIComponent(year)}&grade=${encodeURIComponent(grade)}`)
+                .then(res => res.json())
+                .then(students => {
+                    showLoading(false);
+                    if (students.error) {
+                        showError(students.error);
+                        return;
+                    }
+                    currentStudents = students;
+                    renderStudentTable(students);
+                })
+                .catch(err => {
+                    showLoading(false);
+                    showError("Failed to load students: " + err);
+                });
+        }
+
+        function renderStudentTable(students) {
+            const tbody = document.getElementById('studentTableBody');
+            tbody.innerHTML = '';
+
+            if (students.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="py-4 text-center text-gray-500 italic">No students found.</td></tr>';
+                return;
+            }
+
+            students.forEach((s, idx) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="py-2 px-4 border-b">${s.no}</td>
+                    <td class="py-2 px-4 border-b">${s.name}</td>
+                    <td class="py-2 px-4 border-b">${s.gender}</td>
+                    <td class="py-2 px-4 border-b">
+                        <input type="text" id="result_${idx}" class="form-input w-full py-1 px-2 text-sm border rounded" placeholder="Marks/Result">
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function clearStudentTable() {
+            currentStudents = [];
+            document.getElementById('studentTableBody').innerHTML = 
+                '<tr><td colspan="4" class="py-4 text-center text-gray-500 italic">Select Year and Grade to load student data.</td></tr>';
+        }
+
+        function populateSelect(id, items, defaultText) {
+            const select = document.getElementById(id);
+            select.innerHTML = `<option value="">${defaultText}</option>`;
+            if (Array.isArray(items)) {
+                items.forEach(item => {
+                    const opt = document.createElement('option');
+                    opt.value = item;
+                    opt.textContent = item;
+                    select.appendChild(opt);
+                });
+            }
+        }
+
+        function clearForm() {
+            document.getElementById('year').value = '';
+            document.getElementById('examType').value = '';
+            document.getElementById('grade').value = '';
+            document.getElementById('subject').value = '';
+            document.getElementById('passcode').value = '';
+            clearStudentTable();
+        }
+
+        function saveData() {
+            const year = document.getElementById('year').value;
+            const examType = document.getElementById('examType').value;
+            const grade = document.getElementById('grade').value;
+            const subject = document.getElementById('subject').value;
+            const passcode = document.getElementById('passcode').value;
+
+            if (!year || !examType || !grade || !subject) {
+                showError("Please select Year, Exam Type, Grade, and Subject.");
+                return;
+            }
+
+            if (!passcode) {
+                showError("Please enter your Passcode.");
+                return;
+            }
+
+            if (currentStudents.length === 0) {
+                showError("No student data available to save.");
+                return;
+            }
+
+            const marksData = currentStudents.map((s, idx) => {
+                const resInput = document.getElementById(`result_${idx}`);
+                return {
+                    No: s.no,
+                    Name: s.name,
+                    Gender: s.gender,
+                    Results: resInput ? resInput.value : '',
+                    Year: year,
+                    Grade: grade,
+                    ExamType: examType,
+                    Subject: subject
+                };
+            });
+
+            showLoading(true);
+
+            // POST Request without custom headers (to bypass CORS preflight)
+            fetch(SCRIPT_URL, {
+                method: 'POST',
+                body: JSON.stringify({
+                    action: 'saveStudentData',
+                    payload: { marksData: marksData, passcode: passcode }
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                showLoading(false);
+                if (data.success) {
+                    showSuccess(data.message || "Data saved successfully!");
+                    clearForm();
+                } else {
+                    showError(data.error || "Failed to save data.");
+                }
+            })
+            .catch(err => {
+                showLoading(false);
+                showError("Save request failed: " + err);
+            });
+        }
+    </script>
 </body>
 </html>
