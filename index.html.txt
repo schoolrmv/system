@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EXAM MARKS FORM (EMF)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <?!= HtmlService.createHtmlOutputFromFile('styles').getContent(); ?>
+    <style>
+        /* Minimal styles to ensure basic layout if Tailwind/styles.css fails */
+        body { font-family: sans-serif; margin: 0; background-color: #f9fafb; }
+        .container { max-width: 800px; margin: 20px auto; padding: 20px; background-color: white; box-shadow: 0 0 10px rgba(0,0,0,0.1); border-radius: 8px; }
+        .form-select, .form-input { border: 1px solid #ccc; padding: 8px; border-radius: 4px; width: 100%; box-sizing: border-box; margin-top: 5px; }
+        .btn { padding: 10px 15px; border-radius: 4px; cursor: pointer; border: none; font-size: 1em; }
+        .btn-red { background-color: #EF4444; color: white; }
+        .btn-red:hover { background-color: #DC2626; }
+        .btn-outline-red { border: 1px solid #EF4444; color: #EF4444; background-color: white; }
+        .btn-outline-red:hover { background-color: #FEF2F2; }
+        /* Basic modal styling */
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.4); }
+        .modal-content { background-color: #fefefe; margin: 15% auto; padding: 20px; border: 1px solid #888; width: 80%; max-width: 400px; text-align: center; border-radius: 8px; }
+        .modal-content .icon { font-size: 3em; color: green; }
+    </style>
+</head>
+<body class="bg-red-50 font-sans">
+    <div class="container mx-auto p-4 sm:p-6 md:p-8 max-w-4xl">
+        <div id="loadingIndicator" style="display: none; text-align: center; padding: 20px; font-size: 1.2em; color: #EF4444;">
+            Loading data...
+        </div>
+        <div id="mainContent" class="bg-white p-6 sm:p-8 rounded-lg shadow-xl container-border">
+            <h1 class="text-2xl sm:text-3xl font-bold text-center text-red-700 mb-6 sm:mb-8">EXAM MARKS FORM (EMF)</h1>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                <div>
+                    <label for="year" class="block text-sm font-medium text-red-700">Year</label>
+                    <select id="year" name="year" class="form-select mt-1 block w-full py-2 px-3 border rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500 sm:text-sm">
+                        <option value="">Select Year</option>
+                        </select>
+                </div>
+                <div>
+                    <label for="examType" class="block text-sm font-medium text-red-700">Exam Type</label>
+                    <select id="examType" name="examType" class="form-select mt-1 block w-full py-2 px-3 border rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500 sm:text-sm">
+                        <option value="">Select Exam Type</option>
+                        </select>
+                </div>
+                <div>
+                    <label for="grade" class="block text-sm font-medium text-red-700">Grade</label>
+                    <select id="grade" name="grade" class="form-select mt-1 block w-full py-2 px-3 border rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500 sm:text-sm">
+                        <option value="">Select Grade</option>
+                        </select>
+                </div>
+                <div>
+                    <label for="subject" class="block text-sm font-medium text-red-700">Subject</label>
+                    <select id="subject" name="subject" class="form-select mt-1 block w-full py-2 px-3 border rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500 sm:text-sm">
+                        <option value="">Select Subject</option>
+                        </select>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto mb-6">
+                <table class="min-w-full divide-y divide-red-300 border border-red-300 rounded-md">
+                    <thead class="bg-red-50">
+                        <tr>
+                            <th scope="col" class="table-header-cell py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider">No</th>
+                            <th scope="col" class="table-header-cell py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider">Name</th>
+                            <th scope="col" class="table-header-cell py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider">Gender</th>
+                            <th scope="col" class="table-header-cell py-3 px-4 text-left text-xs font-semibold uppercase tracking-wider">Results</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentTableBody" class="bg-white divide-y divide-red-200">
+                        <tr>
+                            <td colspan="4" class="py-4 px-4 text-center text-gray-500 italic">Select Year and Grade to load student data.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="flex flex-col sm:flex-row justify-between items-center space-y-3 sm:space-y-0 sm:space-x-4">
+                <div class="w-full sm:w-auto">
+                    <label for="passcode" class="block text-sm font-medium text-red-700 sr-only">Passcode</label>
+                    <input type="password" id="passcode" name="passcode" class="form-passcode mt-1 block w-full py-2 px-3 border rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500 sm:text-sm" placeholder="Passcode (e.g., ABC12)">
+                </div>
+
+                <div class="flex w-full sm:w-auto space-x-3">
+                    <button id="clearButton" type="button" class="btn-outline-red w-full sm:w-auto justify-center py-2 px-6 border border-transparent rounded-md shadow-sm text-sm font-medium hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">
+                        Clear
+                    </button>
+                    <button id="saveButton" type="button" class="btn-red w-full sm:w-auto justify-center py-2 px-6 border border-transparent rounded-md shadow-sm text-sm font-medium text-white hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">
+                        Save
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="successModal" class="modal"> <div class="modal-content">
+             <div class="icon">&#10004;</div> <h3 style="margin-bottom: 15px; font-size: 1.2em; color: #333;">Congratulations!</h3>
+            <p style="margin-bottom: 15px; font-size: 0.9em; color: #555;">Data is successfully saved.</p>
+            <button id="closeModalButton" type="button" class="btn btn-red" style="background-color: #4CAF50;"> OK
+            </button>
+        </div>
+    </div>
+    
+    <div id="errorModal" class="modal">
+        <div class="modal-content">
+            <div class="icon" style="color: #EF4444;">&#10008;</div> <h3 style="margin-bottom: 15px; font-size: 1.2em; color: #333;">Error!</h3>
+            <p id="errorMessage" style="margin-bottom: 15px; font-size: 0.9em; color: #555;">An error occurred.</p>
+            <button id="closeErrorModalButton" type="button" class="btn btn-red">
+                OK
+            </button>
+        </div>
+    </div>
+
+    <?!= HtmlService.createHtmlOutputFromFile('scripts').getContent(); ?>
+</body>
+</html>
