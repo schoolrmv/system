@@ -1,385 +1,288 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="si">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EXAM MARKS FORM (EMF)</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        body.font-sans {
-            font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        }
-        .container-border {
-            border: 2px solid #EF4444 !important;
-        }
-        .form-select, .form-input, .form-passcode {
-            border-color: #F87171 !important;
-            border-width: 1px;
-            border-style: solid;
-        }
-        .form-select:focus, .form-input:focus, .form-passcode:focus {
-            border-color: #DC2626 !important;
-            box-shadow: 0 0 0 3px rgba(252, 165, 165, 0.5) !important;
-        }
-        .btn-red {
-            background-color: #EF4444 !important;
-            color: white !important;
-        }
-        .btn-red:hover {
-            background-color: #DC2626 !important;
-        }
-        .btn-outline-red {
-            border: 1px solid #EF4444 !important;
-            color: #EF4444 !important;
-            background-color: white !important;
-        }
-        .btn-outline-red:hover {
-            background-color: #FEF2F2 !important;
-            color: #DC2626 !important;
-        }
-        .table-header-cell {
-            background-color: #FEE2E2 !important;
-            color: #991B1B !important;
-            border-color: #FCA5A5 !important;
-            padding: 0.75rem 1rem !important;
-            text-align: left !important;
-            font-size: 0.75rem !important;
-            font-weight: 600 !important;
-            text-transform: uppercase !important;
-        }
-        .modal {
-            display: none;
-            position: fixed;
-            z-index: 50;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            overflow: auto;
-            background-color: rgba(0,0,0,0.5);
-            align-items: center;
-            justify-content: center;
-        }
-        .modal.active {
-            display: flex;
-        }
-        .modal-content {
-            background-color: #fff;
-            padding: 20px;
-            border-radius: 0.5rem;
-            max-width: 400px;
-            width: 90%;
-            text-align: center;
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-        }
-        .modal-content .icon {
-            font-size: 2.5rem;
-            margin-bottom: 0.5rem;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>හ/රන්මුදුවැව මහ විද්‍යාලය - Management System</title>
+  
+  <!-- Tailwind CSS & FontAwesome -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    /* Animations */
+    .fade-in { animation: fadeIn 0.4s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .hidden-view { display: none !important; }
+  </style>
 </head>
-<body class="bg-red-50 font-sans">
-    <div class="container mx-auto p-4 sm:p-6 md:p-8 max-w-4xl">
-        <div id="loadingIndicator" style="display: none;" class="text-center p-4 text-red-600 font-bold text-lg">
-            Loading data, please wait...
-        </div>
-        <div id="mainContent" class="bg-white p-6 sm:p-8 rounded-lg shadow-xl container-border">
-            <h1 class="text-2xl sm:text-3xl font-bold text-center text-red-700 mb-6 sm:mb-8">EXAM MARKS FORM (EMF)</h1>
+<body class="bg-slate-50 min-h-screen text-slate-800 font-sans">
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-                <div>
-                    <label for="year" class="block text-sm font-medium text-red-700">Year</label>
-                    <select id="year" name="year" class="form-select mt-1 block w-full py-2 px-3 border rounded-md shadow-sm focus:outline-none sm:text-sm">
-                        <option value="">Select Year</option>
-                    </select>
-                </div>
-                <div>
-                    <label for="examType" class="block text-sm font-medium text-red-700">Exam Type</label>
-                    <select id="examType" name="examType" class="form-select mt-1 block w-full py-2 px-3 border rounded-md shadow-sm focus:outline-none sm:text-sm">
-                        <option value="">Select Exam Type</option>
-                    </select>
-                </div>
-                <div>
-                    <label for="grade" class="block text-sm font-medium text-red-700">Grade</label>
-                    <select id="grade" name="grade" class="form-select mt-1 block w-full py-2 px-3 border rounded-md shadow-sm focus:outline-none sm:text-sm">
-                        <option value="">Select Grade</option>
-                    </select>
-                </div>
-                <div>
-                    <label for="subject" class="block text-sm font-medium text-red-700">Subject</label>
-                    <select id="subject" name="subject" class="form-select mt-1 block w-full py-2 px-3 border rounded-md shadow-sm focus:outline-none sm:text-sm">
-                        <option value="">Select Subject</option>
-                    </select>
-                </div>
-            </div>
+  <!-- ⚙️ CONFIGURATION -->
+  <script>
+    // මෙතනට ඔයාගේ Google Apps Script Web App URL එක Paste කරන්න
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzGUPlwm_Z6DCRWE7Q9xZxl209xGwltQHWL1iC0fV_eF6yYYK9kgzD3C-eyK3zaKaYINQ/exec";
 
-            <div class="overflow-x-auto mb-6">
-                <table class="min-w-full divide-y divide-red-300 border border-red-300 rounded-md">
-                    <thead class="bg-red-50">
-                        <tr>
-                            <th scope="col" class="table-header-cell">No</th>
-                            <th scope="col" class="table-header-cell">Name</th>
-                            <th scope="col" class="table-header-cell">Gender</th>
-                            <th scope="col" class="table-header-cell">Results</th>
-                        </tr>
-                    </thead>
-                    <tbody id="studentTableBody" class="bg-white divide-y divide-red-200">
-                        <tr>
-                            <td colspan="4" class="py-4 px-4 text-center text-gray-500 italic">Select Year and Grade to load student data.</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <div class="flex flex-col sm:flex-row justify-between items-center space-y-3 sm:space-y-0 sm:space-x-4">
-                <div class="w-full sm:w-auto">
-                    <input type="password" id="passcode" name="passcode" class="form-passcode mt-1 block w-full py-2 px-3 border rounded-md shadow-sm focus:outline-none sm:text-sm" placeholder="Passcode (e.g., ABC12)">
-                </div>
-
-                <div class="flex w-full sm:w-auto space-x-3">
-                    <button id="clearButton" type="button" class="btn-outline-red w-full sm:w-auto py-2 px-6 rounded-md font-medium">Clear</button>
-                    <button id="saveButton" type="button" class="btn-red w-full sm:w-auto py-2 px-6 rounded-md font-medium">Save</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Success Modal -->
-    <div id="successModal" class="modal">
-        <div class="modal-content">
-            <div class="icon text-green-500">&#10004;</div>
-            <h3 class="text-lg font-bold mb-2">Congratulations!</h3>
-            <p id="successMessage" class="text-sm text-gray-600 mb-4">Data saved successfully.</p>
-            <button id="closeModalButton" type="button" class="btn-red px-6 py-2 rounded-md bg-green-600 hover:bg-green-700">OK</button>
-        </div>
-    </div>
-
-    <!-- Error Modal -->
-    <div id="errorModal" class="modal">
-        <div class="modal-content">
-            <div class="icon text-red-500">&#10008;</div>
-            <h3 class="text-lg font-bold mb-2">Error!</h3>
-            <p id="errorMessage" class="text-sm text-gray-600 mb-4">An error occurred.</p>
-            <button id="closeErrorModalButton" type="button" class="btn-red px-6 py-2 rounded-md">OK</button>
-        </div>
-    </div>
-
-    <script>
-        // ⚠️ මෙන්න මෙතනට ඔයාගේ Google Apps Script Web App Deployment URL (/exec) එක Paste කරන්න!
-        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzJkqc6Lf-yETvTu-QZNozeNU4SOB_K2Zm2F3ZV_yBh9dqmUUu9mXJaY9OacKMUwonZ/exec";
-
-        let currentStudents = [];
-
-        window.addEventListener('DOMContentLoaded', () => {
-            loadInitialDropdowns();
-
-            document.getElementById('year').addEventListener('change', onYearChange);
-            document.getElementById('grade').addEventListener('change', loadStudents);
-            document.getElementById('clearButton').addEventListener('click', clearForm);
-            document.getElementById('saveButton').addEventListener('click', saveData);
-
-            document.getElementById('closeModalButton').addEventListener('click', () => {
-                document.getElementById('successModal').classList.remove('active');
-            });
-            document.getElementById('closeErrorModalButton').addEventListener('click', () => {
-                document.getElementById('errorModal').classList.remove('active');
-            });
+    // API Call Function (Fetch API) - CORS ප්‍රශ්න මගහරින්න text/plain පාවිච්චි කර ඇත
+    async function apiCall(payload) {
+      try {
+        const response = await fetch(GAS_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
         });
+        return await response.json();
+      } catch (error) {
+        return { status: 'error', message: 'සම්බන්ධ වීමේ දෝෂයක්. අන්තර්ජාලය පරීක්ෂා කරන්න.' };
+      }
+    }
+  </script>
 
-        function showLoading(show) {
-            document.getElementById('loadingIndicator').style.display = show ? 'block' : 'none';
+  <!-- ========================================== -->
+  <!-- 1. LOGIN VIEW                              -->
+  <!-- ========================================== -->
+  <div id="view-login" class="flex items-center justify-center min-h-screen px-4 fade-in">
+    <div class="bg-white p-8 md:p-10 rounded-2xl shadow-xl w-full max-w-md border border-slate-100">
+      
+      <!-- School Logo & Details -->
+      <div class="text-center mb-8">
+        <div class="bg-blue-50 text-blue-600 w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-4 shadow-inner border-4 border-white">
+          <i class="fa-solid fa-school text-4xl"></i>
+        </div>
+        <h2 class="text-2xl font-bold text-slate-800">හ/රන්මුදුවැව මහ විද්‍යාලය</h2>
+        <p class="text-slate-500 mt-2 text-sm font-semibold">School Management System</p>
+      </div>
+      
+      <div class="space-y-6">
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-2">මුරපදය (Passcode)</label>
+          <div class="relative">
+            <i class="fa-solid fa-lock absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-400"></i>
+            <input type="password" id="passcode" class="w-full pl-12 pr-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 outline-none transition-all" placeholder="••••••••" onkeypress="if(event.key === 'Enter') handleLogin()">
+          </div>
+        </div>
+        
+        <div id="login-error" class="hidden text-red-600 text-sm text-center font-medium bg-red-50 p-3 rounded-lg border border-red-100"></div>
+        
+        <button onclick="handleLogin()" id="login-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 px-4 rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+          <span>ඇතුල් වන්න</span>
+          <i id="login-spinner" class="fa-solid fa-circle-notch fa-spin hidden"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 2. DASHBOARD VIEW                          -->
+  <!-- ========================================== -->
+  <div id="view-dashboard" class="hidden-view min-h-screen fade-in">
+    <nav class="bg-white shadow-sm border-b border-slate-200 px-4 md:px-8 py-4 flex justify-between items-center sticky top-0 z-50">
+      <div class="flex items-center gap-3">
+        <div class="bg-blue-600 text-white p-2 rounded-lg"><i class="fa-solid fa-school"></i></div>
+        <h1 class="text-lg md:text-xl font-bold text-slate-800 hidden sm:block">හ/රන්මුදුවැව මහ විද්‍යාලය</h1>
+      </div>
+      <div class="flex items-center gap-4">
+        <div class="text-right">
+          <div id="user-name" class="text-sm font-bold text-slate-800"></div>
+          <div id="user-role" class="text-xs text-blue-600 font-semibold uppercase tracking-wide"></div>
+        </div>
+        <button onclick="handleLogout()" class="bg-red-50 text-red-600 hover:bg-red-100 px-4 py-2 rounded-lg transition-colors font-medium text-sm flex items-center gap-2">
+          <span class="hidden sm:inline">Logout</span> <i class="fa-solid fa-arrow-right-from-bracket"></i>
+        </button>
+      </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 md:px-8 py-8">
+      <div class="mb-8">
+        <h2 class="text-2xl font-bold text-slate-800">ආයුබෝවන්, <span id="welcome-name" class="text-blue-600"></span>! 👋</h2>
+        <p class="text-slate-500 mt-1">ඔබට අවශ්‍ය සේවාව පහතින් තෝරාගන්න.</p>
+      </div>
+      
+      <!-- Tiles Container -->
+      <div id="tiles-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- JS will inject tiles here -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 3. APP 01: EXAM RESULTS REPORT VIEW        -->
+  <!-- ========================================== -->
+  <div id="view-app-exam-results" class="hidden-view min-h-screen bg-slate-50 fade-in">
+    <nav class="bg-white shadow-sm border-b border-slate-200 px-4 md:px-8 py-4 flex items-center gap-4 sticky top-0 z-50">
+      <button onclick="switchView('view-dashboard')" class="text-slate-500 hover:text-blue-600 transition-colors w-10 h-10 flex items-center justify-center rounded-full hover:bg-blue-50">
+        <i class="fa-solid fa-arrow-left text-lg"></i>
+      </button>
+      <div>
+        <h1 class="text-lg md:text-xl font-bold text-slate-800">විභාග ප්‍රතිඵල වාර්තා</h1>
+        <p class="text-xs text-teal-600 font-semibold">Reports Module</p>
+      </div>
+    </nav>
+
+    <div class="max-w-4xl mx-auto px-4 py-8">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-6">
+        <label class="block text-sm font-semibold text-slate-700 mb-2">ශිෂ්‍ය විභාග අංකය (Index Number)</label>
+        <div class="flex flex-col sm:flex-row gap-4">
+          <div class="relative flex-grow">
+            <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-400"></i>
+            <input type="text" id="search-index" class="w-full pl-12 pr-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-teal-500 outline-none transition-all" placeholder="උදා: 10245">
+          </div>
+          <button onclick="fetchExamResults()" id="search-btn" class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 px-8 rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+            <span>සොයන්න</span> <i id="search-spinner" class="fa-solid fa-circle-notch fa-spin hidden"></i>
+          </button>
+        </div>
+        <div id="search-error" class="hidden mt-3 text-red-600 text-sm font-medium"></div>
+      </div>
+
+      <!-- Results Display Table -->
+      <div id="results-card" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden fade-in">
+        <div class="bg-teal-50 border-b border-teal-100 p-6 flex items-center gap-4">
+          <div class="bg-teal-600 text-white w-14 h-14 rounded-full flex items-center justify-center text-2xl shadow-sm"><i class="fa-solid fa-user-graduate"></i></div>
+          <div>
+            <h2 id="student-name-display" class="text-xl font-bold text-slate-800">Name</h2>
+            <p class="text-sm text-teal-600 font-medium">ප්‍රතිඵල සාරාංශය</p>
+          </div>
+        </div>
+        <div class="p-0 overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 text-sm uppercase tracking-wider border-b border-slate-200">
+                <th class="px-6 py-4 font-semibold">විෂය (Subject)</th>
+                <th class="px-6 py-4 font-semibold text-center w-32">ලකුණු (Marks)</th>
+              </tr>
+            </thead>
+            <tbody id="marks-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 🛠️ JAVASCRIPT LOGIC (ROUTING & FUNCTIONS)  -->
+  <!-- ========================================== -->
+  <script>
+    // App Config (Dashboard Tiles)
+    const appConfig = [
+      { id: 'view-app-exam-results', title: 'විභාග ප්‍රතිඵල වාර්තා', icon: 'fa-chart-pie', color: 'bg-teal-500 hover:bg-teal-600', roles: ['Editor', 'Viewer'] },
+      { id: 'view-app-data-exam', title: 'විභාග ලකුණු ඇතුළත් කිරීම', icon: 'fa-pen-to-square', color: 'bg-orange-500 hover:bg-orange-600', roles: ['Editor'] }
+      // මෙතනට ඔයාගේ අනිත් Apps වල විස්තරත් ඉස්සරහට add කරගන්න පුළුවන්.
+    ];
+
+    // SPA View Switcher
+    function switchView(viewId) {
+      document.querySelectorAll('body > div[id^="view-"]').forEach(el => el.classList.add('hidden-view'));
+      document.getElementById(viewId).classList.remove('hidden-view');
+    }
+
+    // Auto Logout on browser close is handled naturally by sessionStorage
+    window.onload = () => {
+      const user = sessionStorage.getItem('sms_user');
+      if (user) initDashboard(JSON.parse(user));
+      else switchView('view-login');
+    };
+
+    // --- 1. Login Logic ---
+    async function handleLogin() {
+      const passcode = document.getElementById('passcode').value.trim();
+      const btn = document.getElementById('login-btn');
+      const spinner = document.getElementById('login-spinner');
+      const errorMsg = document.getElementById('login-error');
+      
+      if(!passcode) { errorMsg.textContent = "කරුණාකර මුරපදය ඇතුළත් කරන්න."; errorMsg.classList.remove('hidden'); return; }
+
+      btn.disabled = true; spinner.classList.remove('hidden'); errorMsg.classList.add('hidden');
+
+      // Fetch from GAS API
+      const res = await apiCall({ action: 'login', passcode: passcode });
+      
+      if(res.status === 'success') {
+        const userData = { name: res.name, role: res.role, passcode: passcode };
+        sessionStorage.setItem('sms_user', JSON.stringify(userData));
+        
+        // Log Activity to sheet in background
+        apiCall({ action: 'logActivity', ...userData });
+        
+        initDashboard(userData);
+      } else {
+        errorMsg.textContent = res.message;
+        errorMsg.classList.remove('hidden');
+      }
+      btn.disabled = false; spinner.classList.add('hidden');
+    }
+
+    // --- 2. Dashboard Logic ---
+    function initDashboard(user) {
+      document.getElementById('passcode').value = ''; // clear password field
+      document.getElementById('user-name').textContent = user.name;
+      document.getElementById('welcome-name').textContent = user.name.split(' ')[0];
+      document.getElementById('user-role').textContent = user.role;
+      
+      const container = document.getElementById('tiles-container');
+      container.innerHTML = ''; 
+
+      appConfig.forEach(app => {
+        if(app.roles.includes(user.role)) {
+          const tile = document.createElement('div');
+          tile.className = `${app.color} rounded-2xl p-6 text-white shadow-lg cursor-pointer transform hover:-translate-y-1 transition-all duration-300 relative overflow-hidden group`;
+          tile.innerHTML = `
+            <i class="fa-solid ${app.icon} absolute -right-4 -bottom-4 text-9xl opacity-10 group-hover:scale-110 transition-transform duration-500"></i>
+            <div class="relative z-10 flex flex-col items-center justify-center text-center h-32">
+              <div class="bg-white/20 w-16 h-16 rounded-full flex items-center justify-center mb-4 backdrop-blur-sm">
+                <i class="fa-solid ${app.icon} text-3xl"></i>
+              </div>
+              <h3 class="text-lg font-bold tracking-wide">${app.title}</h3>
+            </div>
+          `;
+          tile.onclick = () => switchView(app.id);
+          container.appendChild(tile);
         }
+      });
+      switchView('view-dashboard');
+    }
 
-        function showError(msg) {
-            document.getElementById('errorMessage').innerText = msg;
-            document.getElementById('errorModal').classList.add('active');
-        }
+    function handleLogout() {
+      sessionStorage.removeItem('sms_user');
+      switchView('view-login');
+    }
 
-        function showSuccess(msg) {
-            document.getElementById('successMessage').innerText = msg;
-            document.getElementById('successModal').classList.add('active');
-        }
+    // --- 3. App: Exam Results Logic ---
+    async function fetchExamResults() {
+      const indexNumber = document.getElementById('search-index').value.trim();
+      const btn = document.getElementById('search-btn');
+      const spinner = document.getElementById('search-spinner');
+      const errorMsg = document.getElementById('search-error');
+      const resultsCard = document.getElementById('results-card');
+      const tableBody = document.getElementById('marks-table-body');
+      
+      if(!indexNumber) { errorMsg.textContent = "විභාග අංකය ඇතුළත් කරන්න."; errorMsg.classList.remove('hidden'); return; }
 
-        function loadInitialDropdowns() {
-            showLoading(true);
-            fetch(`${SCRIPT_URL}?action=getInitialDropdownData`)
-                .then(res => res.json())
-                .then(data => {
-                    showLoading(false);
-                    if (data.error) {
-                        showError(data.error);
-                        return;
-                    }
-                    populateSelect('year', data.years, 'Select Year');
-                    populateSelect('examType', data.examTypes, 'Select Exam Type');
-                    populateSelect('subject', data.subjects, 'Select Subject');
-                })
-                .catch(err => {
-                    showLoading(false);
-                    showError("Failed to fetch initial data: " + err);
-                });
-        }
+      errorMsg.classList.add('hidden'); resultsCard.classList.add('hidden');
+      btn.disabled = true; spinner.classList.remove('hidden');
 
-        function onYearChange() {
-            const year = document.getElementById('year').value;
-            const gradeSelect = document.getElementById('grade');
-            gradeSelect.innerHTML = '<option value="">Select Grade</option>';
-            clearStudentTable();
-
-            if (!year) return;
-
-            showLoading(true);
-            fetch(`${SCRIPT_URL}?action=getGrades&year=${encodeURIComponent(year)}`)
-                .then(res => res.json())
-                .then(grades => {
-                    showLoading(false);
-                    populateSelect('grade', grades, 'Select Grade');
-                })
-                .catch(err => {
-                    showLoading(false);
-                    showError("Failed to load grades: " + err);
-                });
-        }
-
-        function loadStudents() {
-            const year = document.getElementById('year').value;
-            const grade = document.getElementById('grade').value;
-
-            if (!year || !grade) {
-                clearStudentTable();
-                return;
-            }
-
-            showLoading(true);
-            fetch(`${SCRIPT_URL}?action=getStudents&year=${encodeURIComponent(year)}&grade=${encodeURIComponent(grade)}`)
-                .then(res => res.json())
-                .then(students => {
-                    showLoading(false);
-                    if (students.error) {
-                        showError(students.error);
-                        return;
-                    }
-                    currentStudents = students;
-                    renderStudentTable(students);
-                })
-                .catch(err => {
-                    showLoading(false);
-                    showError("Failed to load students: " + err);
-                });
-        }
-
-        function renderStudentTable(students) {
-            const tbody = document.getElementById('studentTableBody');
-            tbody.innerHTML = '';
-
-            if (students.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="4" class="py-4 text-center text-gray-500 italic">No students found.</td></tr>';
-                return;
-            }
-
-            students.forEach((s, idx) => {
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td class="py-2 px-4 border-b">${s.no}</td>
-                    <td class="py-2 px-4 border-b">${s.name}</td>
-                    <td class="py-2 px-4 border-b">${s.gender}</td>
-                    <td class="py-2 px-4 border-b">
-                        <input type="text" id="result_${idx}" class="form-input w-full py-1 px-2 text-sm border rounded" placeholder="Marks/Result">
-                    </td>
-                `;
-                tbody.appendChild(tr);
-            });
-        }
-
-        function clearStudentTable() {
-            currentStudents = [];
-            document.getElementById('studentTableBody').innerHTML = 
-                '<tr><td colspan="4" class="py-4 text-center text-gray-500 italic">Select Year and Grade to load student data.</td></tr>';
-        }
-
-        function populateSelect(id, items, defaultText) {
-            const select = document.getElementById(id);
-            select.innerHTML = `<option value="">${defaultText}</option>`;
-            if (Array.isArray(items)) {
-                items.forEach(item => {
-                    const opt = document.createElement('option');
-                    opt.value = item;
-                    opt.textContent = item;
-                    select.appendChild(opt);
-                });
-            }
-        }
-
-        function clearForm() {
-            document.getElementById('year').value = '';
-            document.getElementById('examType').value = '';
-            document.getElementById('grade').value = '';
-            document.getElementById('subject').value = '';
-            document.getElementById('passcode').value = '';
-            clearStudentTable();
-        }
-
-        function saveData() {
-            const year = document.getElementById('year').value;
-            const examType = document.getElementById('examType').value;
-            const grade = document.getElementById('grade').value;
-            const subject = document.getElementById('subject').value;
-            const passcode = document.getElementById('passcode').value;
-
-            if (!year || !examType || !grade || !subject) {
-                showError("Please select Year, Exam Type, Grade, and Subject.");
-                return;
-            }
-
-            if (!passcode) {
-                showError("Please enter your Passcode.");
-                return;
-            }
-
-            if (currentStudents.length === 0) {
-                showError("No student data available to save.");
-                return;
-            }
-
-            const marksData = currentStudents.map((s, idx) => {
-                const resInput = document.getElementById(`result_${idx}`);
-                return {
-                    No: s.no,
-                    Name: s.name,
-                    Gender: s.gender,
-                    Results: resInput ? resInput.value : '',
-                    Year: year,
-                    Grade: grade,
-                    ExamType: examType,
-                    Subject: subject
-                };
-            });
-
-            showLoading(true);
-
-            // POST Request without custom headers (to bypass CORS preflight)
-            fetch(SCRIPT_URL, {
-                method: 'POST',
-                body: JSON.stringify({
-                    action: 'saveStudentData',
-                    payload: { marksData: marksData, passcode: passcode }
-                })
-            })
-            .then(res => res.json())
-            .then(data => {
-                showLoading(false);
-                if (data.success) {
-                    showSuccess(data.message || "Data saved successfully!");
-                    clearForm();
-                } else {
-                    showError(data.error || "Failed to save data.");
-                }
-            })
-            .catch(err => {
-                showLoading(false);
-                showError("Save request failed: " + err);
-            });
-        }
-    </script>
+      const res = await apiCall({ action: 'getExamResults', indexNumber: indexNumber });
+      
+      if(res.status === 'success') {
+        document.getElementById('student-name-display').textContent = res.name;
+        tableBody.innerHTML = '';
+        res.marks.forEach(item => {
+          let markColor = item.marks < 35 ? 'text-red-600 font-bold' : (item.marks >= 75 ? 'text-teal-600 font-bold' : 'text-slate-800');
+          tableBody.innerHTML += `
+            <tr class="hover:bg-slate-50 transition-colors">
+              <td class="px-6 py-4 text-slate-800 font-medium">${item.subject}</td>
+              <td class="px-6 py-4 text-center ${markColor} bg-slate-50/50">${item.marks}</td>
+            </tr>`;
+        });
+        resultsCard.classList.remove('hidden');
+      } else {
+        errorMsg.textContent = res.message;
+        errorMsg.classList.remove('hidden');
+      }
+      btn.disabled = false; spinner.classList.add('hidden');
+    }
+  </script>
 </body>
 </html>
