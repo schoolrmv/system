@@ -5,28 +5,41 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>හ/රන්මුදුවැව මහ විද්‍යාලය - Management System</title>
   
-  <!-- Tailwind CSS & FontAwesome -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   
   <style>
-    /* Animations */
+    /* Animations & Basic Reset */
     .fade-in { animation: fadeIn 0.4s ease-out; }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
     .hidden-view { display: none !important; }
+    
+    /* App Styles */
+    .container-border { border: 2px solid #EF4444 !important; }
+    .form-select, .form-input { border-color: #F87171 !important; border-width: 1px; padding: 8px; border-radius: 4px; width: 100%; outline:none;}
+    .form-select:focus, .form-input:focus { border-color: #DC2626 !important; box-shadow: 0 0 0 3px rgba(252, 165, 165, 0.5) !important; }
+    .btn-red { background-color: #EF4444 !important; color: white !important; }
+    .btn-red:hover { background-color: #DC2626 !important; }
+    .btn-outline-red { border: 1px solid #EF4444 !important; color: #EF4444 !important; background-color: white !important; }
+    .btn-outline-red:hover { background-color: #FEF2F2 !important; color: #DC2626 !important; }
+    
+    .table-header-cell { background-color: #FEE2E2 !important; color: #991B1B !important; text-align: left !important; font-size: 0.75rem !important; font-weight: 600 !important; text-transform: uppercase !important; padding: 0.75rem 1rem !important;}
+    .table-body-cell { padding: 0.75rem 1rem !important; font-size: 0.875rem !important; border-bottom:1px solid #FCA5A5;}
+    
+    /* Modals */
+    .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); align-items: center; justify-content: center; }
+    .modal.active { display: flex; }
+    .modal-content { background-color: #fff; padding: 20px; border-radius: 0.5rem; width: 90%; max-width: 400px; text-align: center; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+    .modal-content .icon { font-size: 3em; margin-bottom: 1rem; }
+    .modal-content button { font-weight: 500; border-radius: 0.5rem; font-size: 0.875rem; padding: 0.625rem 1.25rem; border: none; cursor:pointer;}
   </style>
 </head>
 <body class="bg-slate-50 min-h-screen text-slate-800 font-sans">
 
-  <!-- ⚙️ CONFIGURATION -->
   <script>
-    // මෙතනට ඔයාගේ Google Apps Script Web App URL එක Paste කරන්න
-    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzGUPlwm_Z6DCRWE7Q9xZxl209xGwltQHWL1iC0fV_eF6yYYK9kgzD3C-eyK3zaKaYINQ/exec";
+    // ⚙️ ඔයාගේ අලුත් Google Apps Script Web App URL එක මෙතනට දාන්න
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbww84SIh2iU3iW4ykNAZvIU_0T2j9WJLVa9t3h85qGpILGXxQNubhnCAp9ScZ80uxe9rg/exec"; 
 
-    // API Call Function (Fetch API) - CORS ප්‍රශ්න මගහරින්න text/plain පාවිච්චි කර ඇත
     async function apiCall(payload) {
       try {
         const response = await fetch(GAS_API_URL, {
@@ -46,8 +59,6 @@
   <!-- ========================================== -->
   <div id="view-login" class="flex items-center justify-center min-h-screen px-4 fade-in">
     <div class="bg-white p-8 md:p-10 rounded-2xl shadow-xl w-full max-w-md border border-slate-100">
-      
-      <!-- School Logo & Details -->
       <div class="text-center mb-8">
         <div class="bg-blue-50 text-blue-600 w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-4 shadow-inner border-4 border-white">
           <i class="fa-solid fa-school text-4xl"></i>
@@ -64,9 +75,7 @@
             <input type="password" id="passcode" class="w-full pl-12 pr-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 outline-none transition-all" placeholder="••••••••" onkeypress="if(event.key === 'Enter') handleLogin()">
           </div>
         </div>
-        
         <div id="login-error" class="hidden text-red-600 text-sm text-center font-medium bg-red-50 p-3 rounded-lg border border-red-100"></div>
-        
         <button onclick="handleLogin()" id="login-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 px-4 rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
           <span>ඇතුල් වන්න</span>
           <i id="login-spinner" class="fa-solid fa-circle-notch fa-spin hidden"></i>
@@ -94,14 +103,11 @@
         </button>
       </div>
     </nav>
-
     <div class="max-w-7xl mx-auto px-4 md:px-8 py-8">
       <div class="mb-8">
         <h2 class="text-2xl font-bold text-slate-800">ආයුබෝවන්, <span id="welcome-name" class="text-blue-600"></span>! 👋</h2>
         <p class="text-slate-500 mt-1">ඔබට අවශ්‍ය සේවාව පහතින් තෝරාගන්න.</p>
       </div>
-      
-      <!-- Tiles Container -->
       <div id="tiles-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <!-- JS will inject tiles here -->
       </div>
@@ -109,83 +115,133 @@
   </div>
 
   <!-- ========================================== -->
-  <!-- 3. APP 01: EXAM RESULTS REPORT VIEW        -->
+  <!-- 3. APP 01: ENTER EXAM RESULTS FORM         -->
   <!-- ========================================== -->
-  <div id="view-app-exam-results" class="hidden-view min-h-screen bg-slate-50 fade-in">
+  <div id="view-app-data-enter" class="hidden-view min-h-screen bg-slate-50 fade-in">
     <nav class="bg-white shadow-sm border-b border-slate-200 px-4 md:px-8 py-4 flex items-center gap-4 sticky top-0 z-50">
       <button onclick="switchView('view-dashboard')" class="text-slate-500 hover:text-blue-600 transition-colors w-10 h-10 flex items-center justify-center rounded-full hover:bg-blue-50">
         <i class="fa-solid fa-arrow-left text-lg"></i>
       </button>
       <div>
-        <h1 class="text-lg md:text-xl font-bold text-slate-800">විභාග ප්‍රතිඵල වාර්තා</h1>
-        <p class="text-xs text-teal-600 font-semibold">Reports Module</p>
+        <h1 class="text-lg md:text-xl font-bold text-slate-800">විභාග ලකුණු ඇතුලත් කිරීම</h1>
+        <p class="text-xs text-red-600 font-semibold">Data Entry Module</p>
       </div>
     </nav>
 
-    <div class="max-w-4xl mx-auto px-4 py-8">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-6">
-        <label class="block text-sm font-semibold text-slate-700 mb-2">ශිෂ්‍ය විභාග අංකය (Index Number)</label>
-        <div class="flex flex-col sm:flex-row gap-4">
-          <div class="relative flex-grow">
-            <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-400"></i>
-            <input type="text" id="search-index" class="w-full pl-12 pr-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-teal-500 outline-none transition-all" placeholder="උදා: 10245">
-          </div>
-          <button onclick="fetchExamResults()" id="search-btn" class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 px-8 rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
-            <span>සොයන්න</span> <i id="search-spinner" class="fa-solid fa-circle-notch fa-spin hidden"></i>
-          </button>
+    <div class="container mx-auto p-4 sm:p-6 md:p-8 max-w-4xl">
+        <div id="loadingIndicator" class="hidden text-center p-6 text-lg text-red-600 font-bold bg-white rounded-lg shadow-sm border border-red-100 mb-4">
+            <i class="fa-solid fa-circle-notch fa-spin mr-2"></i> කරුණාකර රැඳී සිටින්න...
         </div>
-        <div id="search-error" class="hidden mt-3 text-red-600 text-sm font-medium"></div>
-      </div>
+        
+        <div id="mainContent" class="bg-white p-6 sm:p-8 rounded-lg shadow-xl container-border">
+            <h1 class="text-2xl sm:text-3xl font-bold text-center text-red-700 mb-6 sm:mb-8">EXAM MARKS FORM (EMF)</h1>
 
-      <!-- Results Display Table -->
-      <div id="results-card" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden fade-in">
-        <div class="bg-teal-50 border-b border-teal-100 p-6 flex items-center gap-4">
-          <div class="bg-teal-600 text-white w-14 h-14 rounded-full flex items-center justify-center text-2xl shadow-sm"><i class="fa-solid fa-user-graduate"></i></div>
-          <div>
-            <h2 id="student-name-display" class="text-xl font-bold text-slate-800">Name</h2>
-            <p class="text-sm text-teal-600 font-medium">ප්‍රතිඵල සාරාංශය</p>
-          </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                <div>
+                    <label class="block text-sm font-medium text-red-700 mb-1">Year</label>
+                    <select id="emf-year" class="form-select bg-white"><option value="">Select Year</option></select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-red-700 mb-1">Exam Type</label>
+                    <select id="emf-examtype" class="form-select bg-white"><option value="">Select Exam Type</option></select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-red-700 mb-1">Grade</label>
+                    <select id="emf-grade" class="form-select bg-white" disabled><option value="">Select Grade</option></select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-red-700 mb-1">Subject</label>
+                    <select id="emf-subject" class="form-select bg-white"><option value="">Select Subject</option></select>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto mb-6">
+                <table class="min-w-full border-collapse border border-red-300 rounded-md">
+                    <thead>
+                        <tr>
+                            <th class="table-header-cell">No</th>
+                            <th class="table-header-cell">Name</th>
+                            <th class="table-header-cell">Gender</th>
+                            <th class="table-header-cell">Results</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentTableBody" class="bg-white">
+                        <tr><td colspan="4" class="py-6 px-4 text-center text-gray-500 italic border-b border-red-200">Select Year and Grade to load student data.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Removed Passcode Input, Replaced with Displayed Name -->
+            <div class="flex flex-col sm:flex-row justify-between items-center space-y-4 sm:space-y-0 bg-red-50 p-4 rounded-lg border border-red-100">
+                <div class="flex items-center gap-3 text-sm">
+                    <div class="bg-red-600 text-white w-8 h-8 rounded-full flex items-center justify-center">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <div>
+                        <div class="text-gray-500 text-xs">ඇතුලත් කරන්නේ</div>
+                        <div id="display-logged-user" class="font-bold text-red-800 text-base">User Name</div>
+                    </div>
+                </div>
+
+                <div class="flex w-full sm:w-auto space-x-3">
+                    <button id="clearButton" onclick="clearForm()" class="btn-outline-red w-full sm:w-auto justify-center py-2 px-6 rounded-md shadow-sm text-sm font-bold transition-all">Clear</button>
+                    <button id="saveButton" onclick="saveData_EMF()" class="btn-red w-full sm:w-auto justify-center py-2 px-6 rounded-md shadow-sm text-sm font-bold transition-all">Save Data</button>
+                </div>
+            </div>
         </div>
-        <div class="p-0 overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-50 text-slate-600 text-sm uppercase tracking-wider border-b border-slate-200">
-                <th class="px-6 py-4 font-semibold">විෂය (Subject)</th>
-                <th class="px-6 py-4 font-semibold text-center w-32">ලකුණු (Marks)</th>
-              </tr>
-            </thead>
-            <tbody id="marks-table-body" class="divide-y divide-slate-100"></tbody>
-          </table>
+    </div>
+
+    <!-- Modals -->
+    <div id="successModal" class="modal">
+        <div class="modal-content border-t-4 border-green-500">
+            <div class="icon text-green-500"><i class="fa-solid fa-circle-check"></i></div>
+            <h3 class="text-xl font-bold text-gray-800 mb-2">Congratulations!</h3>
+            <p class="text-gray-600 mb-6">Data has been successfully saved.</p>
+            <button onclick="hideModal('successModal')" class="bg-green-500 hover:bg-green-600 text-white px-8 py-2">OK</button>
         </div>
-      </div>
+    </div>
+    
+    <div id="errorModal" class="modal">
+        <div class="modal-content border-t-4 border-red-500">
+            <div class="icon text-red-500"><i class="fa-solid fa-circle-xmark"></i></div>
+            <h3 class="text-xl font-bold text-gray-800 mb-2">Error!</h3>
+            <p id="errorMessage" class="text-gray-600 mb-6">An error occurred.</p>
+            <button onclick="hideModal('errorModal')" class="bg-red-500 hover:bg-red-600 text-white px-8 py-2">OK</button>
+        </div>
     </div>
   </div>
 
   <!-- ========================================== -->
-  <!-- 🛠️ JAVASCRIPT LOGIC (ROUTING & FUNCTIONS)  -->
+  <!-- 🛠️ JAVASCRIPT LOGIC                       -->
   <!-- ========================================== -->
   <script>
-    // App Config (Dashboard Tiles)
+    // 1. App Tile Configuration (Only One App Now)
     const appConfig = [
-      { id: 'view-app-exam-results', title: 'විභාග ප්‍රතිඵල වාර්තා', icon: 'fa-chart-pie', color: 'bg-teal-500 hover:bg-teal-600', roles: ['Editor', 'Viewer'] },
-      { id: 'view-app-data-exam', title: 'විභාග ලකුණු ඇතුළත් කිරීම', icon: 'fa-pen-to-square', color: 'bg-orange-500 hover:bg-orange-600', roles: ['Editor'] }
-      // මෙතනට ඔයාගේ අනිත් Apps වල විස්තරත් ඉස්සරහට add කරගන්න පුළුවන්.
+      { id: 'view-app-data-enter', title: 'Enter Exam Results', icon: 'fa-pen-to-square', color: 'bg-orange-500 hover:bg-orange-600', roles: ['Editor'] }
     ];
 
-    // SPA View Switcher
+    // DOM Elements for EMF
+    const yearSelect = document.getElementById('emf-year');
+    const gradeSelect = document.getElementById('emf-grade');
+    const examTypeSelect = document.getElementById('emf-examtype');
+    const subjectSelect = document.getElementById('emf-subject');
+    const studentTableBody = document.getElementById('studentTableBody');
+    let isDataLoaded = false;
+
+    // View Management
     function switchView(viewId) {
       document.querySelectorAll('body > div[id^="view-"]').forEach(el => el.classList.add('hidden-view'));
       document.getElementById(viewId).classList.remove('hidden-view');
     }
 
-    // Auto Logout on browser close is handled naturally by sessionStorage
+    // Auto load on refresh via session storage
     window.onload = () => {
       const user = sessionStorage.getItem('sms_user');
       if (user) initDashboard(JSON.parse(user));
       else switchView('view-login');
     };
 
-    // --- 1. Login Logic ---
+    // --- Authentication ---
     async function handleLogin() {
       const passcode = document.getElementById('passcode').value.trim();
       const btn = document.getElementById('login-btn');
@@ -195,17 +251,12 @@
       if(!passcode) { errorMsg.textContent = "කරුණාකර මුරපදය ඇතුළත් කරන්න."; errorMsg.classList.remove('hidden'); return; }
 
       btn.disabled = true; spinner.classList.remove('hidden'); errorMsg.classList.add('hidden');
-
-      // Fetch from GAS API
       const res = await apiCall({ action: 'login', passcode: passcode });
       
       if(res.status === 'success') {
         const userData = { name: res.name, role: res.role, passcode: passcode };
-        sessionStorage.setItem('sms_user', JSON.stringify(userData));
-        
-        // Log Activity to sheet in background
-        apiCall({ action: 'logActivity', ...userData });
-        
+        sessionStorage.setItem('sms_user', JSON.stringify(userData)); // Secure Temp Storage
+        apiCall({ action: 'logActivity', ...userData }); // Background Logging
         initDashboard(userData);
       } else {
         errorMsg.textContent = res.message;
@@ -214,12 +265,12 @@
       btn.disabled = false; spinner.classList.add('hidden');
     }
 
-    // --- 2. Dashboard Logic ---
     function initDashboard(user) {
-      document.getElementById('passcode').value = ''; // clear password field
+      document.getElementById('passcode').value = ''; 
       document.getElementById('user-name').textContent = user.name;
       document.getElementById('welcome-name').textContent = user.name.split(' ')[0];
       document.getElementById('user-role').textContent = user.role;
+      document.getElementById('display-logged-user').textContent = user.name; // Display name in App
       
       const container = document.getElementById('tiles-container');
       container.innerHTML = ''; 
@@ -237,52 +288,175 @@
               <h3 class="text-lg font-bold tracking-wide">${app.title}</h3>
             </div>
           `;
-          tile.onclick = () => switchView(app.id);
+          tile.onclick = () => {
+              switchView(app.id);
+              if(!isDataLoaded) loadInitialEMFData();
+          };
           container.appendChild(tile);
         }
       });
       switchView('view-dashboard');
     }
 
-    function handleLogout() {
+    function handleLogout(errorMessage = null) {
       sessionStorage.removeItem('sms_user');
       switchView('view-login');
-    }
-
-    // --- 3. App: Exam Results Logic ---
-    async function fetchExamResults() {
-      const indexNumber = document.getElementById('search-index').value.trim();
-      const btn = document.getElementById('search-btn');
-      const spinner = document.getElementById('search-spinner');
-      const errorMsg = document.getElementById('search-error');
-      const resultsCard = document.getElementById('results-card');
-      const tableBody = document.getElementById('marks-table-body');
-      
-      if(!indexNumber) { errorMsg.textContent = "විභාග අංකය ඇතුළත් කරන්න."; errorMsg.classList.remove('hidden'); return; }
-
-      errorMsg.classList.add('hidden'); resultsCard.classList.add('hidden');
-      btn.disabled = true; spinner.classList.remove('hidden');
-
-      const res = await apiCall({ action: 'getExamResults', indexNumber: indexNumber });
-      
-      if(res.status === 'success') {
-        document.getElementById('student-name-display').textContent = res.name;
-        tableBody.innerHTML = '';
-        res.marks.forEach(item => {
-          let markColor = item.marks < 35 ? 'text-red-600 font-bold' : (item.marks >= 75 ? 'text-teal-600 font-bold' : 'text-slate-800');
-          tableBody.innerHTML += `
-            <tr class="hover:bg-slate-50 transition-colors">
-              <td class="px-6 py-4 text-slate-800 font-medium">${item.subject}</td>
-              <td class="px-6 py-4 text-center ${markColor} bg-slate-50/50">${item.marks}</td>
-            </tr>`;
-        });
-        resultsCard.classList.remove('hidden');
-      } else {
-        errorMsg.textContent = res.message;
-        errorMsg.classList.remove('hidden');
+      if(errorMessage) {
+          const errorMsg = document.getElementById('login-error');
+          errorMsg.textContent = errorMessage;
+          errorMsg.classList.remove('hidden');
       }
-      btn.disabled = false; spinner.classList.add('hidden');
     }
+
+    // --- APP: EMF Core Logic ---
+    function toggleLoading(show) {
+        document.getElementById('loadingIndicator').classList.toggle('hidden', !show);
+        document.getElementById('mainContent').classList.toggle('hidden', show);
+    }
+
+    function populateDropdown(select, options, defaultText) {
+        select.innerHTML = `<option value="">${defaultText}</option>`;
+        if(options) options.forEach(opt => select.innerHTML += `<option value="${opt}">${opt}</option>`);
+    }
+
+    async function loadInitialEMFData() {
+        toggleLoading(true);
+        const res = await apiCall({ action: 'getInitialDropdownData' });
+        toggleLoading(false);
+        
+        if (res.status === 'success') {
+            populateDropdown(yearSelect, res.data.years, "Select Year");
+            populateDropdown(examTypeSelect, res.data.examTypes, "Select Exam Type");
+            populateDropdown(subjectSelect, res.data.subjects, "Select Subject");
+            isDataLoaded = true;
+        } else {
+            showError("Failed to load initial data: " + (res.error || res.message));
+        }
+    }
+
+    yearSelect.addEventListener('change', async (e) => {
+        const year = e.target.value;
+        if (!year) {
+            gradeSelect.innerHTML = '<option value="">Select Grade</option>';
+            gradeSelect.disabled = true;
+            clearStudentTable();
+            return;
+        }
+        toggleLoading(true);
+        const res = await apiCall({ action: 'getGrades', year: year });
+        toggleLoading(false);
+        
+        if (res.status === 'success') {
+            populateDropdown(gradeSelect, res.data, "Select Grade");
+            gradeSelect.disabled = false;
+        }
+        clearStudentTable();
+    });
+
+    gradeSelect.addEventListener('change', async (e) => {
+        const year = yearSelect.value;
+        const grade = e.target.value;
+        if (!year || !grade) return clearStudentTable();
+
+        toggleLoading(true);
+        const res = await apiCall({ action: 'getStudents', year: year, grade: grade });
+        toggleLoading(false);
+
+        if(res.status === 'success') renderStudents(res.data);
+    });
+
+    function clearStudentTable(msg = "Select Year and Grade to load student data.") {
+        studentTableBody.innerHTML = `<tr><td colspan="4" class="py-6 px-4 text-center text-gray-500 italic border-b border-red-200">${msg}</td></tr>`;
+    }
+
+    function renderStudents(students) {
+        if (!students || students.length === 0) return clearStudentTable("No student data found.");
+        studentTableBody.innerHTML = '';
+        students.forEach(student => {
+            const tr = document.createElement('tr');
+            tr.dataset.studentInfo = JSON.stringify(student);
+            tr.innerHTML = `
+                <td class="table-body-cell text-gray-700 font-medium">${student.no}</td>
+                <td class="table-body-cell text-gray-700">${student.name}</td>
+                <td class="table-body-cell text-gray-700">${student.gender}</td>
+                <td class="table-body-cell">
+                    <input type="number" name="results_${student.no}" class="form-input" placeholder="Marks" min="0" max="100">
+                </td>
+            `;
+            studentTableBody.appendChild(tr);
+        });
+    }
+
+    async function saveData_EMF() {
+        const user = JSON.parse(sessionStorage.getItem('sms_user'));
+        if(!user) return handleLogout();
+
+        const year = yearSelect.value;
+        const grade = gradeSelect.value;
+        const examType = examTypeSelect.value;
+        const subject = subjectSelect.value;
+
+        if (!year || !grade || !examType || !subject) return showError("කරුණාකර Year, Exam Type, Grade සහ Subject තෝරන්න.");
+
+        const rows = studentTableBody.querySelectorAll('tr[data-student-info]');
+        if (rows.length === 0) return showError("ඇතුලත් කිරීමට ශිෂ්‍ය දත්ත නොමැත.");
+
+        const marksData = [];
+        let hasError = false;
+
+        rows.forEach(row => {
+            const studentInfo = JSON.parse(row.dataset.studentInfo);
+            const markInput = row.querySelector('input[type="number"]');
+            const mark = markInput ? markInput.value.trim() : "";
+            
+            if (mark === "" || isNaN(mark) || Number(mark) < 0 || Number(mark) > 100) {
+                markInput.style.borderColor = "red";
+                hasError = true;
+            } else {
+                markInput.style.borderColor = "#F87171";
+                marksData.push({
+                    No: studentInfo.no, Name: studentInfo.name, Gender: studentInfo.gender,
+                    Results: mark, Year: year, Grade: grade, ExamType: examType, Subject: subject
+                });
+            }
+        });
+
+        if (hasError) return showError("කරුණාකර සියලුම සිසුන් සඳහා 0 සිට 100 දක්වා නිවැරදි ලකුණු ප්‍රමාණයක් ඇතුලත් කරන්න.");
+        if (marksData.length === 0) return;
+
+        toggleLoading(true);
+        // Save දත්ත සමඟ Passcode එක Server එකට යැවීම 
+        const res = await apiCall({ action: 'saveStudentData', marksData: marksData, passcode: user.passcode });
+        toggleLoading(false);
+
+        if (res.status === 'success') {
+            document.getElementById('successModal').classList.add('active');
+            clearForm();
+        } else {
+            // Backend Passcode Authentication Error Check
+            if(res.message === "PASS_INVALID") {
+                handleLogout("මුරපදය වැරදියි (Unauthorized Password). කරුණාකර නැවත ලොග් වන්න.");
+            } else {
+                showError(res.message || res.error);
+            }
+        }
+    }
+
+    function clearForm() {
+        yearSelect.value = '';
+        gradeSelect.innerHTML = '<option value="">Select Grade</option>';
+        gradeSelect.disabled = true;
+        examTypeSelect.value = '';
+        subjectSelect.value = '';
+        clearStudentTable();
+    }
+
+    // Modal Helpers
+    function showError(msg) {
+        document.getElementById('errorMessage').textContent = msg;
+        document.getElementById('errorModal').classList.add('active');
+    }
+    function hideModal(id) { document.getElementById(id).classList.remove('active'); }
   </script>
 </body>
 </html>
